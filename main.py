@@ -2,12 +2,11 @@ from agent.loop import Agent
 
 def main():
     agent = Agent()
-    print("Tom is here. Enter \"?\" for help.")
+    print(f"{agent.name} is here. Enter \"?\" for help.")
 
     while True:
         try:
             user_input = input("\nUser: ").strip()
-
             if not user_input:
                 continue
 
@@ -20,12 +19,14 @@ def main():
                 continue
 
             if user_input.lower() in ("?exit"):
+                print(f"Conversation saved to {agent.save_msg()}.")
                 print("Fuck off nigga")
                 break
 
             agent.run(user_input)
 
         except KeyboardInterrupt:
+            print(f"Conversation saved to {agent.save_msg()}.")
             print("Fuck off nigga")
             break
 
