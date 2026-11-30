@@ -1,6 +1,7 @@
 .env
 .venv
 .misc
+.logs
 __pycache__
 workspace
 conversations
