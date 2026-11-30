@@ -1,5 +1,6 @@
 import json
 import tools.registry as reg
+from config import BUTLER_NAME
 from pathlib import Path
 from datetime import datetime
 from llm.client import LLM
@@ -10,10 +11,11 @@ from security.audit import log_event
 class Agent:
     def __init__(self):
         self.llm = LLM()
+        self.name = BUTLER_NAME
         self.messages = [{
             'role': 'system',
-            'content': """
-            You are Tom, a Coding Assistant.
+            'content': f"""
+            You are {self.name}, a General Purpose Assistant.
             When you don't need to use a tool, respond normally.
             You can interact with the filesystem using tools.
             Never invent tool results.
@@ -38,7 +40,7 @@ class Agent:
         })
 
         while True:
-            print("\nTom: ", end="", flush=True)
+            print(f"\n{self.name}: ", end="", flush=True)
 
             content = ""
             tool_calls = []
