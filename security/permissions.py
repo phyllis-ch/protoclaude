@@ -7,7 +7,10 @@ PERMISSIONS = {
     "read_file":  "READ",
 
     "write_file": "WRITE",
-    "edit_file": "WRITE"
+    "edit_file": "WRITE",
+
+    "web_search": "BYPASS", # Will change in future
+    "web_fetch": "BYPASS" # Will change in future
 }
 
 def check_permission(tool_name, args):
@@ -16,6 +19,11 @@ def check_permission(tool_name, args):
     if permission is None:
         log_event("DENIED", f"Unknown tool: {tool_name}")
         return False
+
+    if permission == "BYPASS":
+        result = request_confirmation(tool_name, args)
+        log_event("APPROVED" if result else "DENIED", f"Tool: {tool_name}, Arguments: {args}")
+        return result
 
     path = args.get("path")
     if path:
