@@ -4,6 +4,7 @@ from config import BUTLER_NAME, ENABLE_DIAGNOSTICS
 from pathlib import Path
 from datetime import datetime
 from llm import create_client
+from llm.responses import Event
 from tools.definitions import tools
 from security.permissions import check_permission
 from security.audit import log_event
@@ -46,28 +47,50 @@ class Agent:
             content = ""
             tool_calls = []
 
-            stream = self.llm.generate(
-                self.messages,
-                tools=tools
-            )
+            for event in self.llm.generate(self.messages, tools=tools):
+                if event.type == "content":
+                    content += event.content
+                    print(event.content, end="", flush=True)
 
-            for chunk in stream:
-                if chunk.done and ENABLE_DIAGNOSTICS:
-                    print("\n\n[Generation diagnostics]")
-                    print(f"Done reason: {chunk.done_reason}")
-                    print(f"Generated tokens: {chunk.eval_count}")
-                    print(f"Prompt tokens: {chunk.prompt_eval_count}")
-                    print(f"Generation duration: {chunk.eval_duration}")
-                    print(f"Total duration: {chunk.total_duration}")
-
-                message = chunk.message
-
-                if message.content:
-                    print(message.content, end="", flush=True)
-                    content += message.content
-
-                if message.tool_calls:
+                elif event.type == "tool_call":
                     tool_calls.extend(message.tool_calls)
+
+                elif event.type == "diagnostics":
+                    if ENABLE_DIAGNOSTICS:
+                        print("\n\n[Generation diagnostics]")
+                        print(f"Done reason: {event.diagnostics["done_reason"]}")
+                        print(f"Generated tokens: {event.diagnostics["eval_count"]}")
+                        print(f"Prompt tokens: {event.diagnostics["prompt_eval_count"]}")
+                        print(f"Generation duration: {event.diagnostics["eval_duration"]}")
+                        print(f"Total duration: {event.diagnostics["total_duration"]}")
+
+                elif event.type == "done":
+                    break
+
+
+
+            # stream = self.llm.generate(
+            #     self.messages,
+            #     tools=tools
+            # )
+            #
+            # for chunk in stream:
+            #     if chunk.done and ENABLE_DIAGNOSTICS:
+            #         print("\n\n[Generation diagnostics]")
+            #         print(f"Done reason: {chunk.done_reason}")
+            #         print(f"Generated tokens: {chunk.eval_count}")
+            #         print(f"Prompt tokens: {chunk.prompt_eval_count}")
+            #         print(f"Generation duration: {chunk.eval_duration}")
+            #         print(f"Total duration: {chunk.total_duration}")
+            #
+            #     message = chunk.message
+            #
+            #     if message.content:
+            #         print(message.content, end="", flush=True)
+            #         content += message.content
+            #
+            #     if message.tool_calls:
+            #         tool_calls.extend(message.tool_calls)
 
             print()
 
