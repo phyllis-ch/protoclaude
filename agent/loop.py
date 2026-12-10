@@ -1,23 +1,24 @@
 import json
 import tools.registry as reg
-from config import BUTLER_NAME
+from config import BUTLER_NAME, ENABLE_DIAGNOSTICS
 from pathlib import Path
 from datetime import datetime
-from llm.client import LLM
+from llm import create_client
 from tools.definitions import tools
 from security.permissions import check_permission
 from security.audit import log_event
 
 class Agent:
     def __init__(self):
-        self.llm = LLM()
+        self.llm = create_client()
         self.name = BUTLER_NAME
         self.messages = [{
             'role': 'system',
             'content': f"""
             You are {self.name}, a General Purpose Assistant.
             When you don't need to use a tool, respond normally.
-            You can interact with the filesystem using tools.
+            You can interact with the filesystem, or search the web using tools.
+            Only use the web when specifically required by the user.
             Never invent tool results.
             If a tool returns "Permission denied", stop the action and inform the user clearly.
             """
@@ -51,6 +52,14 @@ class Agent:
             )
 
             for chunk in stream:
+                if chunk.done and ENABLE_DIAGNOSTICS:
+                    print("\n\n[Generation diagnostics]")
+                    print(f"Done reason: {chunk.done_reason}")
+                    print(f"Generated tokens: {chunk.eval_count}")
+                    print(f"Prompt tokens: {chunk.prompt_eval_count}")
+                    print(f"Generation duration: {chunk.eval_duration}")
+                    print(f"Total duration: {chunk.total_duration}")
+
                 message = chunk.message
 
                 if message.content:
