@@ -15,3 +15,4 @@ WORKSPACE.mkdir(parents=True, exist_ok=True)
 BUTLER_NAME = os.getenv("BUTLER_NAME")
 LLM_CLIENT = os.getenv("LLM_CLIENT")
 LLM_MODEL = os.getenv("LLM_MODEL")
+ENABLE_DIAGNOSTICS = os.getenv("ENABLE_DIAGNOSTICS") == "1"
