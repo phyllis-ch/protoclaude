@@ -20,7 +20,7 @@ def main():
 
             if user_input.lower() in ("?exit"):
                 print(f"Conversation saved to {agent.save_msg()}.")
-                print("Fuck off nigga")
+                print("Fuck off cunt")
                 break
 
             agent.run(user_input)
