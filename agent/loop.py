@@ -27,7 +27,7 @@ class Agent:
 
     def save_msg(self):
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        path = Path("conversations") / f"conversation-{timestamp}.json"
+        path = Path(".past_conversations") / f"conversation-{timestamp}.json"
         path.parent.mkdir(parents=True, exist_ok=True)
 
         with path.open("w") as f:
@@ -53,7 +53,7 @@ class Agent:
                     print(event.content, end="", flush=True)
 
                 elif event.type == "tool_call":
-                    tool_calls.extend(message.tool_calls)
+                    tool_calls.extend(event.tool_calls)
 
                 elif event.type == "diagnostics":
                     if ENABLE_DIAGNOSTICS:
@@ -100,9 +100,10 @@ class Agent:
             }
 
             if tool_calls:
-                assistant_message["tool_calls"] = [
-                    call.model_dump(exclude_none=True) for call in tool_calls
-                ]
+                # assistant_message["tool_calls"] = [
+                #     call.model_dump(exclude_none=True) for call in tool_calls
+                # ]
+                pass
 
             self.messages.append(assistant_message)
 
@@ -110,8 +111,8 @@ class Agent:
                 break
 
             for call in tool_calls:
-                name = call.function.name
-                args = call.function.arguments
+                name = call.name
+                args = call.arguments
 
                 print(f"\n[Executing: {name}]")
                 if check_permission(name, args):
