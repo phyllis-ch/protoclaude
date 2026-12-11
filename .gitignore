@@ -4,4 +4,4 @@
 .logs
 __pycache__
 workspace
-conversations
+.past_conversations
