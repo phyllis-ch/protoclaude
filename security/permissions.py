@@ -1,6 +1,7 @@
 from security.protected import is_protected
 from security.paths import resolve_path
 from security.audit import log_event
+import json
 
 PERMISSIONS = {
     "list_files": "READ",
@@ -8,6 +9,7 @@ PERMISSIONS = {
 
     "write_file": "WRITE",
     "edit_file": "WRITE",
+    "apply_patch": "WRITE",
 
     "web_search": "BYPASS", # Will change in future
     "web_fetch": "BYPASS" # Will change in future
@@ -50,7 +52,7 @@ def check_permission(tool_name, args):
 def request_confirmation(tool_name, args):
     print()
     print(f"Tool: {tool_name}")
-    print(f"Args: {args}")
+    print(f"Args: {json.dumps(args, indent=4, ensure_ascii=False)}")
 
     answer = input("Allow access? [y/N] ").strip()
     if not answer: answer = "n"
